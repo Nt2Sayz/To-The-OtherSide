@@ -1,0 +1,2 @@
+using UnityEngine;
+namespace ToTheOtherSide { public class CharacterVisualController:MonoBehaviour { public SpriteRenderer target; public Sprite lostBoy,bird,werewolf; public void Show(PlayerForm f){if(!target)return;Sprite s=f==PlayerForm.Bird?bird:f==PlayerForm.Werewolf?werewolf:lostBoy;if(s)target.sprite=s;target.transform.localScale=f==PlayerForm.Werewolf?new Vector3(1.5f,1.5f,1):Vector3.one;} } }

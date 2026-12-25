@@ -1,0 +1,2 @@
+using UnityEngine;
+namespace ToTheOtherSide { public class CheckpointManager:MonoBehaviour {public Transform player;public TransformationController transformSystem;public SlowMotionController slow;public Vector3 spawn;void Start(){if(player)spawn=player.position;}public void Set(Transform p){spawn=p.position;}public void Respawn(){if(!player)return;player.position=spawn;var rb=player.GetComponent<Rigidbody2D>();if(rb)rb.linearVelocity=Vector2.zero;if(transformSystem)transformSystem.ResetAll();if(slow)slow.Clear();}} }

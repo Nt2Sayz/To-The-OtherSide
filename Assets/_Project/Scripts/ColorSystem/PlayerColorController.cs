@@ -1,0 +1,2 @@
+using UnityEngine;using System;
+namespace ToTheOtherSide { public class PlayerColorController:MonoBehaviour { public PlayerColorState state=PlayerColorState.Normal; public BackgroundColorController background; public HUDController hud; public event Action<PlayerColorState> Changed; public void Set(PlayerColorState value){if(state==value)return;state=value;if(background)background.Set(value);if(hud)hud.Refresh();Changed?.Invoke(value);} } }

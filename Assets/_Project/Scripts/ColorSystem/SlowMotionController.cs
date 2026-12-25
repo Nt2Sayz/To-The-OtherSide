@@ -1,0 +1,2 @@
+using UnityEngine;
+namespace ToTheOtherSide { public class SlowMotionController : MonoBehaviour { public float wheelScale=.15f; float previous=1,previousFixed=.02f; bool active; public void Begin(){if(active)return;previous=Time.timeScale;previousFixed=Time.fixedDeltaTime;Time.timeScale=wheelScale;Time.fixedDeltaTime=previousFixed*wheelScale;active=true;} public void End(){if(!active)return;Time.timeScale=previous;Time.fixedDeltaTime=previousFixed;active=false;} public void Clear(){End();} void OnDisable(){End();} } }
