@@ -6,6 +6,7 @@ namespace ToTheOtherSide
     {
         public PlayerColorController player;
         public PlayerColorState requiredColor = PlayerColorState.Green;
+        public bool visibleWhenColorMatches = true;
         public bool visibleInEveryColor;
         [Tooltip("Optional visual changed by color when visibleInEveryColor is enabled.")]
         public SpriteRenderer variantRenderer;
@@ -19,7 +20,8 @@ namespace ToTheOtherSide
         void OnColorChanged(PlayerColorState _) { Apply(); }
         public void Apply()
         {
-            bool matches = visibleInEveryColor || (player && player.state == requiredColor);
+            bool colorMatches = player && player.state == requiredColor;
+            bool matches = visibleInEveryColor || (player && (visibleWhenColorMatches ? colorMatches : !colorMatches));
             foreach (var r in GetComponentsInChildren<Renderer>(true))
             {
                 r.enabled = matches;
