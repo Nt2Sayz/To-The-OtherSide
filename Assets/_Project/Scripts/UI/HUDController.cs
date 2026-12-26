@@ -22,7 +22,7 @@ namespace ToTheOtherSide
         Texture2D blueSector, greenSector, blueHalfDisc, greenHalfDisc, barBackground, promptDisc;
         float blueHighlight, greenHighlight, transitionProgress = 1f;
         bool transitionActive;
-        bool interactionAvailable, dragAvailable;
+        bool interactionAvailable, dragAvailable, birdGlideAvailable;
         Transform dragAnchor;
         Vector2 transitionCenter;
         PlayerColorState transitionColor;
@@ -57,6 +57,8 @@ namespace ToTheOtherSide
         { interactionAvailable = available; if (player) wheelAnchor = player; }
         public void SetDragPrompt(bool available, Transform target)
         { dragAvailable = available; dragAnchor = target; }
+        public void SetBirdGlidePrompt(bool available, Transform player)
+        { birdGlideAvailable = available; if (player) wheelAnchor = player; }
         public void PlaySelectionTransition(PlayerColorState state)
         {
             transitionColor = state;
@@ -73,6 +75,7 @@ namespace ToTheOtherSide
             DrawCooldownBar(new Rect(18, Screen.height - 24, 176, 12), wolfFill, new Color(.08f, .86f, .34f));
             if (interactionAvailable) DrawInteractionButton();
             if (dragAvailable) DrawDragButton();
+            if (birdGlideAvailable) DrawBirdGlideButton();
             if (wheelProgress > 0.001f) DrawColorWheel();
             if (transitionActive) DrawSelectionTransition();
             if (complete)
@@ -121,6 +124,17 @@ namespace ToTheOtherSide
             GUI.DrawTexture(button, promptDisc, ScaleMode.StretchToFill, true);
             GUIStyle dragStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 18, fontStyle = FontStyle.Bold, normal = { textColor = new Color(.9f,.95f,1f) } };
             GUI.Label(button, "E", dragStyle);
+        }
+
+        void DrawBirdGlideButton()
+        {
+            if (!wheelAnchor || !Camera.main) return;
+            Vector3 p = Camera.main.WorldToScreenPoint(wheelAnchor.position + Vector3.up * 1.65f);
+            if (p.z <= 0) return;
+            Rect button = new Rect(p.x - 15, Screen.height - p.y - 15, 30, 30);
+            GUI.DrawTexture(button, promptDisc, ScaleMode.StretchToFill, true);
+            GUIStyle keyStyle = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontSize = 17, fontStyle = FontStyle.Bold, normal = { textColor = Color.white } };
+            GUI.Label(button, "E", keyStyle);
         }
 
         void DrawColorWheel()

@@ -30,7 +30,11 @@ namespace ToTheOtherSide
             if (wolfReady > 0) wolfReady -= Time.deltaTime;
             if (activeLeft > 0 && (activeLeft -= Time.deltaTime) <= 0) EndForm();
             if (Keyboard.current != null && Keyboard.current.qKey.wasPressedThisFrame) TransformNow();
-            if (hud) hud.SetSkill(birdReady, wolfReady, birdCooldown, wolfCooldown, birdDuration, wolfDuration, activeLeft, form);
+            if (hud)
+            {
+                hud.SetSkill(birdReady, wolfReady, birdCooldown, wolfCooldown, birdDuration, wolfDuration, activeLeft, form);
+                hud.SetBirdGlidePrompt(form == PlayerForm.Bird && movement && movement.CanToggleGlide, transform);
+            }
         }
         public void TransformNow()
         {

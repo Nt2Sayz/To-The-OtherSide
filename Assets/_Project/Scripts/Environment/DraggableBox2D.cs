@@ -37,7 +37,7 @@ namespace ToTheOtherSide
             if (!player || !body) return;
             bool beside = IsBesidePlayer();
             var keyboard = Keyboard.current;
-            if (keyboard != null && keyboard.eKey.wasPressedThisFrame)
+            if (keyboard != null && keyboard.eKey.wasPressedThisFrame && !player.flying)
             {
                 if (holding) holding = false;
                 else if (beside) BeginHold();

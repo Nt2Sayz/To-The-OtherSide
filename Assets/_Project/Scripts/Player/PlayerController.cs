@@ -19,6 +19,7 @@ namespace ToTheOtherSide
         [Header("Bird")]
         [Min(1)] public int birdJumpsPerFlight = 2;
         public float birdJumpForce = 8f;
+        public float birdNormalGravity = 3f;
         public float birdRiseGravity = 1.5f;
         public float birdGlideGravity = .28f;
         public float birdMaxFallSpeed = 1.8f;
@@ -27,7 +28,9 @@ namespace ToTheOtherSide
         public Rigidbody2D body;
         float dashLeft, dashWait;
         int facing = 1, birdJumpsRemaining;
-        bool birdWasAirborne;
+        bool birdWasAirborne, glideUsedThisFlight;
+        public bool Gliding { get; private set; }
+        public bool CanToggleGlide => flying && !Grounded() && (!glideUsedThisFlight || Gliding);
 
         void Awake() { body = GetComponent<Rigidbody2D>(); }
 
@@ -48,8 +51,19 @@ namespace ToTheOtherSide
 
             if (flying)
             {
-                if (grounded && birdWasAirborne) { birdJumpsRemaining = birdJumpsPerFlight; birdWasAirborne = false; }
+                if (grounded && birdWasAirborne)
+                {
+                    birdJumpsRemaining = birdJumpsPerFlight;
+                    birdWasAirborne = false;
+                    glideUsedThisFlight = false;
+                    Gliding = false;
+                }
                 else if (!grounded) birdWasAirborne = true;
+                if (!grounded && keyboard.eKey.wasPressedThisFrame)
+                {
+                    if (Gliding) Gliding = false;
+                    else if (!glideUsedThisFlight) { Gliding = true; glideUsedThisFlight = true; }
+                }
             }
 
             if (dashLeft > 0)
@@ -62,13 +76,13 @@ namespace ToTheOtherSide
                 body.linearVelocity = new Vector2(x * moveSpeed, body.linearVelocity.y);
                 if (flying)
                 {
-                    body.gravityScale = body.linearVelocity.y > 0 ? birdRiseGravity : birdGlideGravity;
+                    body.gravityScale = Gliding ? birdGlideGravity : (body.linearVelocity.y > 0 ? birdRiseGravity : birdNormalGravity);
                     if (keyboard.spaceKey.wasPressedThisFrame && birdJumpsRemaining > 0)
                     {
                         body.linearVelocity = new Vector2(body.linearVelocity.x, birdJumpForce);
                         birdJumpsRemaining--;
                     }
-                    if (body.linearVelocity.y < -birdMaxFallSpeed)
+                    if (Gliding && body.linearVelocity.y < -birdMaxFallSpeed)
                         body.linearVelocity = new Vector2(body.linearVelocity.x, -birdMaxFallSpeed);
                 }
                 else
@@ -94,7 +108,9 @@ namespace ToTheOtherSide
             flying = value;
             birdJumpsRemaining = value ? birdJumpsPerFlight : 0;
             birdWasAirborne = value && !Grounded();
-            if (body) body.gravityScale = value ? birdGlideGravity : 3f;
+            glideUsedThisFlight = false;
+            Gliding = false;
+            if (body) body.gravityScale = value ? birdNormalGravity : 3f;
         }
         public int Facing => facing;
         public int BirdJumpsRemaining => birdJumpsRemaining;
